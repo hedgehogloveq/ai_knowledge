@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: hydro-api
+  datasource:
+    url: ${PG_URL:jdbc:postgresql://localhost:5432/hydro}
+    username: ${PG_USER:hydro}
+    password: ${PG_PASSWORD:hydro}
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          model: ${OPENAI_CHAT_MODEL:gpt-4.1-mini}
+      embedding:
+        options:
+          model: ${OPENAI_EMBED_MODEL:text-embedding-3-small}
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        index-type: hnsw
+        distance-type: cosine_distance
+
+server:
+  port: 8080

@@ -1,0 +1,9 @@
+name: basin-planning
+version: 0.1.0
+description: Basin planning specialty plugin for hydro knowledge agent
+supportedTasks:
+  - DIAGNOSIS
+  - OBJECTIVE_DESIGN
+  - SCHEME_COMPARISON
+  - TEXT_DRAFTING
+owner: planning-team
