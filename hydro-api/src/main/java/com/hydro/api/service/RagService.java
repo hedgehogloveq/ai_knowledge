@@ -5,6 +5,7 @@ import com.hydro.api.dto.RagAskResponse;
 import com.hydro.api.dto.RagDocumentItem;
 import com.hydro.api.dto.RagIngestRequest;
 import com.hydro.api.dto.RagSource;
+import com.hydro.api.service.etl.RagChunkingEtlPipeline;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
@@ -23,25 +24,40 @@ public class RagService {
 
     private final VectorStore vectorStore;
     private final ChatClient.Builder chatClientBuilder;
+    private final RagChunkingEtlPipeline ragChunkingEtlPipeline;
 
-    public RagService(VectorStore vectorStore, ChatClient.Builder chatClientBuilder) {
+    public RagService(VectorStore vectorStore,
+                      ChatClient.Builder chatClientBuilder,
+                      RagChunkingEtlPipeline ragChunkingEtlPipeline) {
         this.vectorStore = vectorStore;
         this.chatClientBuilder = chatClientBuilder;
+        this.ragChunkingEtlPipeline = ragChunkingEtlPipeline;
     }
 
     public int ingest(RagIngestRequest request) {
         List<Document> docs = new ArrayList<>();
+        String ingestedAt = Instant.now().toString();
         for (RagDocumentItem item : request.getDocuments()) {
-            Map<String, Object> metadata = new LinkedHashMap<>();
-            metadata.put("docId", item.getDocId());
-            metadata.put("title", item.getTitle());
-            metadata.put("source", item.getSource());
-            metadata.put("specialty", item.getSpecialty());
-            metadata.put("ingestedAt", Instant.now().toString());
-            docs.add(new Document(item.getContent(), metadata));
+            List<RagChunkingEtlPipeline.Chunk> chunks = ragChunkingEtlPipeline.chunk(item);
+            for (RagChunkingEtlPipeline.Chunk chunk : chunks) {
+                Map<String, Object> metadata = new LinkedHashMap<>();
+                metadata.put("docId", item.getDocId());
+                metadata.put("title", item.getTitle());
+                metadata.put("source", item.getSource());
+                metadata.put("specialty", item.getSpecialty());
+                metadata.put("ingestedAt", ingestedAt);
+                metadata.put("chunkId", chunk.chunkId());
+                metadata.put("chunkIndex", chunk.index());
+                metadata.put("chunkCount", chunk.total());
+                metadata.put("startOffset", chunk.startOffset());
+                metadata.put("endOffset", chunk.endOffset());
+                docs.add(new Document(chunk.text(), metadata));
+            }
         }
 
-        vectorStore.add(docs);
+        if (!docs.isEmpty()) {
+            vectorStore.add(docs);
+        }
         return docs.size();
     }
 

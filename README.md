@@ -96,9 +96,31 @@ curl -X POST http://localhost:8080/api/v1/rag/ask \
   }'
 ```
 
+## RAG ETL Chunking (Now Enabled)
+
+`/api/v1/rag/ingest` now runs a lightweight ETL chunking pipeline before writing to pgvector:
+
+- normalize line breaks and extra blank lines
+- split long text into overlap chunks
+- store chunk metadata (`chunkId`, `chunkIndex`, `chunkCount`, `startOffset`, `endOffset`)
+
+Tune chunking by env vars (optional):
+
+```bash
+$env:RAG_CHUNK_SIZE="900"
+$env:RAG_CHUNK_OVERLAP="160"
+$env:RAG_CHUNK_MIN_LENGTH="240"
+$env:PGVECTOR_DIMENSIONS="1024"
+```
+
+If your existing `public.vector_store` was created with another dimension, run:
+
+```sql
+\i data_contracts/sql/003_align_vector_store_dim.sql
+```
+
 ## Next Build Steps
 
-1. Connect ETL pipeline to chunk real policy/planning documents before `/rag/ingest`
-2. Add citation post-processing to enforce exact clause/page anchors
-3. Add hybrid retrieval (BM25 + vector) for better recall on regulation terms
-4. Add multi-plugin routing so each specialty uses its own retrieval filter
+1. Add citation post-processing to enforce exact clause/page anchors
+2. Add hybrid retrieval (BM25 + vector) for better recall on regulation terms
+3. Add multi-plugin routing so each specialty uses its own retrieval filter
