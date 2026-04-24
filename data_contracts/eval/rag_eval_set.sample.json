@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "id": "EVAL-001",
+      "specialty": "basin-planning",
+      "question": "2035年流域规划的核心约束是什么？",
+      "topK": 4,
+      "expectedDocIds": ["SMOKE-BP-008", "SMOKE-BP-006"],
+      "expectedAnchors": ["docId=SMOKE-BP-008", "clause=8.3.4", "docId=SMOKE-BP-006"]
+    },
+    {
+      "id": "EVAL-002",
+      "specialty": "basin-planning",
+      "question": "如何保障生态流量底线与供需平衡？",
+      "topK": 4,
+      "expectedDocIds": ["SMOKE-BP-006"],
+      "expectedAnchors": ["docId=SMOKE-BP-006", "clause=7.3.2", "page=15"]
+    }
+  ]
+}

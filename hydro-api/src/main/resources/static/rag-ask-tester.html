@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Ask 测试页</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --panel: #ffffff;
+            --line: #d7deea;
+            --text: #1c2738;
+            --muted: #607086;
+            --brand: #1a67d1;
+            --brand-strong: #0d4ca5;
+            --ok: #0d8a45;
+            --err: #c0392b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+            background: linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+            color: var(--text);
+        }
+
+        .wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 16px 36px;
+        }
+
+        .title {
+            margin: 0 0 8px;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .sub {
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 14px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 4px 16px rgba(28, 39, 56, 0.05);
+        }
+
+        .panel h2 {
+            margin: 0 0 12px;
+            font-size: 16px;
+        }
+
+        .row {
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 9px 10px;
+            font-size: 14px;
+            color: var(--text);
+            background: #fff;
+        }
+
+        textarea {
+            min-height: 86px;
+            resize: vertical;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .primary {
+            background: var(--brand);
+            color: #fff;
+        }
+
+        .primary:hover {
+            background: var(--brand-strong);
+        }
+
+        .secondary {
+            background: #eef3fb;
+            color: #1f3762;
+        }
+
+        .status {
+            min-height: 22px;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .status.ok {
+            color: var(--ok);
+        }
+
+        .status.err {
+            color: var(--err);
+        }
+
+        .badge {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            color: #37506f;
+            background: #edf3fb;
+        }
+
+        .answer-box {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px;
+            min-height: 180px;
+            background: #fcfdff;
+            white-space: pre-wrap;
+            line-height: 1.65;
+            font-size: 14px;
+        }
+
+        .source-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .source-card {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #fff;
+            padding: 10px;
+        }
+
+        .source-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            align-items: baseline;
+            margin-bottom: 6px;
+        }
+
+        .source-title {
+            font-size: 13px;
+            color: #25446e;
+            font-weight: 700;
+        }
+
+        .source-score {
+            color: #5f7490;
+            font-size: 12px;
+        }
+
+        .kv {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(120px, 1fr));
+            gap: 4px 10px;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: #3f5268;
+        }
+
+        .kv code {
+            background: #f2f6fb;
+            border-radius: 4px;
+            padding: 1px 5px;
+        }
+
+        .snippet {
+            margin: 0;
+            padding: 8px;
+            border-radius: 8px;
+            background: #f7faff;
+            color: #2e4056;
+            font-size: 13px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+        }
+
+        .raw {
+            margin-top: 12px;
+        }
+
+        .raw textarea {
+            min-height: 150px;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12px;
+            background: #fbfdff;
+        }
+
+        @media (max-width: 980px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1 class="title">RAG Ask 接口测试页</h1>
+    <p class="sub">用于测试 <code>/api/v1/rag/ask</code>。支持普通 JSON 模式与后端 SSE 真流式模式（<code>?stream=true</code>）。</p>
+    <div class="grid">
+        <section class="panel">
+            <h2>请求参数</h2>
+            <div class="row">
+                <label for="endpoint">接口地址</label>
+                <input id="endpoint" type="text" value="/api/v1/rag/ask">
+            </div>
+            <div class="row">
+                <label for="specialty">specialty</label>
+                <input id="specialty" type="text" value="basin-planning">
+            </div>
+            <div class="row">
+                <label for="topK">topK</label>
+                <input id="topK" type="number" min="1" max="10" value="4">
+            </div>
+            <div class="row">
+                <label for="speed">流式渲染速度（毫秒/批）</label>
+                <input id="speed" type="number" min="5" max="100" value="16">
+            </div>
+            <div class="row">
+                <label for="streamMode">调用模式</label>
+                <select id="streamMode">
+                    <option value="sse" selected>后端 SSE 真流式（stream=true）</option>
+                    <option value="normal">普通 JSON（前端打字机）</option>
+                </select>
+            </div>
+            <div class="row">
+                <label for="question">question</label>
+                <textarea id="question">2035年流域规划核心约束是什么？</textarea>
+            </div>
+            <div class="actions">
+                <button id="btnAsk" class="primary" type="button">发送请求</button>
+                <button id="btnFill" class="secondary" type="button">填充示例</button>
+            </div>
+            <div id="status" class="status"></div>
+            <div class="badge">SSE 模式会监听 delta/done/error 事件；普通模式使用前端模拟流式展示。</div>
+        </section>
+
+        <section class="panel">
+            <h2>响应结果</h2>
+            <div id="answerBox" class="answer-box">等待请求...</div>
+            <div id="sourceList" class="source-list"></div>
+            <div class="raw">
+                <label for="rawJson">原始 JSON</label>
+                <textarea id="rawJson" readonly></textarea>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+    const el = {
+        endpoint: document.getElementById("endpoint"),
+        specialty: document.getElementById("specialty"),
+        topK: document.getElementById("topK"),
+        speed: document.getElementById("speed"),
+        streamMode: document.getElementById("streamMode"),
+        question: document.getElementById("question"),
+        btnAsk: document.getElementById("btnAsk"),
+        btnFill: document.getElementById("btnFill"),
+        status: document.getElementById("status"),
+        answerBox: document.getElementById("answerBox"),
+        sourceList: document.getElementById("sourceList"),
+        rawJson: document.getElementById("rawJson")
+    };
+
+    let renderToken = 0;
+
+    function setStatus(text, type) {
+        el.status.textContent = text || "";
+        el.status.className = "status" + (type ? " " + type : "");
+    }
+
+    function safeValue(v) {
+        return v === null || v === undefined || v === "" ? "-" : String(v);
+    }
+
+    function pickMeta(meta, key) {
+        if (!meta || typeof meta !== "object") {
+            return "";
+        }
+        return meta[key];
+    }
+
+    function toPrettyJson(obj) {
+        try {
+            return JSON.stringify(obj, null, 2);
+        } catch (e) {
+            return String(obj);
+        }
+    }
+
+    async function streamRender(text, speedMs) {
+        const localToken = ++renderToken;
+        el.answerBox.textContent = "";
+        const source = text || "";
+        const batch = 8;
+
+        for (let i = 0; i < source.length; i += batch) {
+            if (localToken !== renderToken) {
+                return;
+            }
+            el.answerBox.textContent += source.slice(i, i + batch);
+            await new Promise(resolve => setTimeout(resolve, speedMs));
+        }
+        if (!source) {
+            el.answerBox.textContent = "(空回答)";
+        }
+    }
+
+    function renderSources(sources) {
+        el.sourceList.innerHTML = "";
+        if (!Array.isArray(sources) || sources.length === 0) {
+            return;
+        }
+
+        sources.forEach((src, idx) => {
+            const meta = src.metadata || {};
+            const docId = safeValue(pickMeta(meta, "docId"));
+            const title = safeValue(pickMeta(meta, "title"));
+            const sourceType = safeValue(pickMeta(meta, "source"));
+            const pageNo = safeValue(pickMeta(meta, "pageNo"));
+            const clause = safeValue(pickMeta(meta, "clauseAnchor"));
+            const chunkId = safeValue(pickMeta(meta, "chunkId"));
+            const score = src.score === null || src.score === undefined ? "-" : Number(src.score).toFixed(4);
+
+            const card = document.createElement("article");
+            card.className = "source-card";
+            card.innerHTML = `
+                <div class="source-top">
+                    <div class="source-title">来源 ${idx + 1} | ${title}</div>
+                    <div class="source-score">score: ${score}</div>
+                </div>
+                <div class="kv">
+                    <div>docId: <code>${docId}</code></div>
+                    <div>source: <code>${sourceType}</code></div>
+                    <div>pageNo: <code>${pageNo}</code></div>
+                    <div>clause: <code>${clause}</code></div>
+                    <div>chunkId: <code>${chunkId}</code></div>
+                    <div>anchor: <code>${safeValue(src.anchor)}</code></div>
+                </div>
+                <p class="snippet">${safeValue(src.snippet)}</p>
+            `;
+            el.sourceList.appendChild(card);
+        });
+    }
+
+    async function ask() {
+        const endpoint = el.endpoint.value.trim();
+        const specialty = el.specialty.value.trim() || "basin-planning";
+        const question = el.question.value.trim();
+        const topK = Number(el.topK.value) || 4;
+        const speed = Math.max(5, Number(el.speed.value) || 16);
+        const streamMode = el.streamMode.value;
+
+        if (!question) {
+            setStatus("question 不能为空。", "err");
+            return;
+        }
+        if (!endpoint) {
+            setStatus("接口地址不能为空。", "err");
+            return;
+        }
+
+        setStatus("请求中...", "");
+        el.btnAsk.disabled = true;
+        el.answerBox.textContent = "正在等待响应...";
+        el.sourceList.innerHTML = "";
+        el.rawJson.value = "";
+
+        const payload = { specialty, question, topK };
+
+        try {
+            if (streamMode === "sse") {
+                await askBySse(endpoint, payload);
+            } else {
+                await askByNormal(endpoint, payload, speed);
+            }
+            setStatus("请求成功。", "ok");
+        } catch (err) {
+            renderToken++;
+            el.answerBox.textContent = "请求失败，请查看错误信息与原始 JSON。";
+            setStatus("请求失败: " + (err && err.message ? err.message : String(err)), "err");
+        } finally {
+            el.btnAsk.disabled = false;
+        }
+    }
+
+    function fillExample() {
+        el.specialty.value = "basin-planning";
+        el.topK.value = "4";
+        el.speed.value = "16";
+        el.streamMode.value = "sse";
+        el.question.value = "请基于已入库资料，说明2035年流域规划中的生态流量和供需平衡约束。";
+        setStatus("已填充示例参数。", "");
+    }
+
+    async function askByNormal(endpoint, payload, speed) {
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json; charset=utf-8" },
+            body: JSON.stringify(payload)
+        });
+
+        const rawText = await response.text();
+        let data;
+        try {
+            data = rawText ? JSON.parse(rawText) : {};
+        } catch (e) {
+            data = { raw: rawText };
+        }
+
+        el.rawJson.value = toPrettyJson(data);
+        if (!response.ok) {
+            const msg = data && data.message ? data.message : ("HTTP " + response.status);
+            throw new Error(msg);
+        }
+
+        await streamRender(data.answer || "", speed);
+        renderSources(data.sources || []);
+    }
+
+    async function askBySse(endpoint, payload) {
+        const streamUrl = endpoint.includes("?") ? (endpoint + "&stream=true") : (endpoint + "?stream=true");
+        const response = await fetch(streamUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json; charset=utf-8",
+                "Accept": "text/event-stream"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            const text = await response.text();
+            throw new Error("HTTP " + response.status + ": " + text);
+        }
+        if (!response.body) {
+            throw new Error("浏览器不支持 ReadableStream。");
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+        let finalDone = null;
+
+        el.answerBox.textContent = "";
+
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) {
+                break;
+            }
+            buffer += decoder.decode(value, { stream: true });
+            const blocks = buffer.split("\n\n");
+            buffer = blocks.pop() || "";
+
+            for (const block of blocks) {
+                const event = parseSseBlock(block);
+                if (!event) {
+                    continue;
+                }
+                if (event.name === "delta") {
+                    const piece = event.data && event.data.text ? event.data.text : "";
+                    el.answerBox.textContent += piece;
+                } else if (event.name === "done") {
+                    finalDone = event.data || {};
+                    renderSources(finalDone.sources || []);
+                } else if (event.name === "error") {
+                    const msg = event.data && event.data.message ? event.data.message : "stream error";
+                    throw new Error(msg);
+                }
+            }
+        }
+
+        el.rawJson.value = toPrettyJson(finalDone || {});
+    }
+
+    function parseSseBlock(block) {
+        const lines = block.split("\n");
+        let name = "message";
+        let dataLines = [];
+
+        for (const line of lines) {
+            if (line.startsWith("event:")) {
+                name = line.slice(6).trim();
+                continue;
+            }
+            if (line.startsWith("data:")) {
+                dataLines.push(line.slice(5).trim());
+            }
+        }
+
+        if (!dataLines.length) {
+            return null;
+        }
+
+        const dataText = dataLines.join("\n");
+        let data;
+        try {
+            data = JSON.parse(dataText);
+        } catch (e) {
+            data = { text: dataText };
+        }
+        return { name, data };
+    }
+
+    el.btnAsk.addEventListener("click", ask);
+    el.btnFill.addEventListener("click", fillExample);
+    el.question.addEventListener("keydown", event => {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+            ask();
+        }
+    });
+</script>
+</body>
+</html>

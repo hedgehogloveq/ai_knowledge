@@ -19,6 +19,10 @@ public class RagDocumentItem {
     @NotBlank
     private String content;
 
+    private Integer pageNo;
+
+    private String clauseAnchor;
+
     public String getDocId() {
         return docId;
     }
@@ -57,5 +61,21 @@ public class RagDocumentItem {
 
     public void setContent(String content) {
         this.content = content;
+    }
+
+    public Integer getPageNo() {
+        return pageNo;
+    }
+
+    public void setPageNo(Integer pageNo) {
+        this.pageNo = pageNo;
+    }
+
+    public String getClauseAnchor() {
+        return clauseAnchor;
+    }
+
+    public void setClauseAnchor(String clauseAnchor) {
+        this.clauseAnchor = clauseAnchor;
     }
 }

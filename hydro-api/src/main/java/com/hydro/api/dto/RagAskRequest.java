@@ -9,6 +9,8 @@ public class RagAskRequest {
     @NotBlank
     private String question;
 
+    private String specialty = "basin-planning";
+
     @Min(1)
     @Max(10)
     private Integer topK = 4;
@@ -19,6 +21,14 @@ public class RagAskRequest {
 
     public void setQuestion(String question) {
         this.question = question;
+    }
+
+    public String getSpecialty() {
+        return specialty;
+    }
+
+    public void setSpecialty(String specialty) {
+        this.specialty = specialty;
     }
 
     public Integer getTopK() {

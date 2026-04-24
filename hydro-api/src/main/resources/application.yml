@@ -6,16 +6,20 @@ spring:
     username: ${PG_USER:postgres}
     password: ${PG_PASSWORD:root}
   ai:
-    openai:
-      base-url: https://dashscope.aliyuncs.com/compatible-mode
-      api-key: ${OPENAI_API_KEY:sk-780703a167c64847a0d3a247b6126738}
+    model:
+      chat: dashscope
+      embedding: dashscope
+    dashscope:
+      api-key: ${AI_DASHSCOPE_API_KEY:sk-780703a167c64847a0d3a247b6126738}
+      base-url: ${DASHSCOPE_BASE_URL:https://dashscope.aliyuncs.com}
       chat:
         options:
-          model: ${OPENAI_CHAT_MODEL:qwen3.6-plus}
+          model: ${DASHSCOPE_CHAT_MODEL:qwen3.6-plus}
+          multi-model: true
       embedding:
         options:
-          model: ${OPENAI_EMBED_MODEL:text-embedding-v3}
-        base-url: https://dashscope.aliyuncs.com/compatible-mode
+          model: ${DASHSCOPE_EMBED_MODEL:text-embedding-v3}
+          dimensions: ${PGVECTOR_DIMENSIONS:1024}
     vectorstore:
       pgvector:
         initialize-schema: true
@@ -28,7 +32,13 @@ server:
 
 hydro:
   rag:
+    embedding:
+      batch-size: ${RAG_EMBED_BATCH_SIZE:10}
     chunk:
       size: ${RAG_CHUNK_SIZE:900}
       overlap: ${RAG_CHUNK_OVERLAP:160}
       min-length: ${RAG_CHUNK_MIN_LENGTH:240}
+    query-rewrite:
+      enabled: ${RAG_QUERY_REWRITE_ENABLED:true}
+      min-length: ${RAG_QUERY_REWRITE_MIN_LENGTH:22}
+      max-output-length: ${RAG_QUERY_REWRITE_MAX_OUTPUT_LENGTH:80}
